@@ -5,15 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VitaAnti — Alimentacion Antiinflamatoria</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;display:flex;justify-content:center;min-height:100vh;padding:20px;}
 .app{width:100%;max-width:420px;background:#fff;min-height:100vh;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.10);}
-.header{background:#1a5c2e;padding:20px 16px 16px;color:white;}
-.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+ 
+/* AUTH */
+.auth-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px 24px;background:#fff;}
+.auth-logo{font-size:36px;margin-bottom:8px;}
+.auth-title{font-size:26px;font-weight:700;color:#1a5c2e;margin-bottom:4px;}
+.auth-sub{font-size:13px;color:#888;margin-bottom:32px;text-align:center;}
+.auth-card{width:100%;background:#f8f8f5;border-radius:16px;padding:24px;}
+.auth-card h3{font-size:16px;font-weight:600;color:#1a2e1a;margin-bottom:20px;}
+.input-group{margin-bottom:14px;}
+.input-group label{font-size:12px;color:#666;margin-bottom:5px;display:block;}
+.input-group input{width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;transition:border 0.15s;}
+.input-group input:focus{border-color:#1a5c2e;}
+.auth-btn{width:100%;padding:13px;background:#1a5c2e;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px;}
+.auth-btn:hover{background:#145024;}
+.auth-switch{text-align:center;margin-top:16px;font-size:13px;color:#888;}
+.auth-switch span{color:#1a5c2e;cursor:pointer;font-weight:500;}
+.auth-error{background:#fde8e8;color:#c0392b;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none;}
+.auth-success{background:#e8f5e0;color:#2e7d32;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none;}
+ 
+/* APP */
+.main-app{display:none;}
+.header{background:linear-gradient(135deg,#1a5c2e 0%,#2e7d32 100%);padding:20px 16px 16px;color:white;}
+.header-top{display:flex;align-items:center;justify-content:space-between;}
 .header h1{font-size:22px;font-weight:600;color:white;}
-.header p{font-size:12px;color:rgba(255,255,255,0.75);}
-.avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:white;}
+.header p{font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px;}
+.user-info{display:flex;align-items:center;gap:8px;}
+.avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:white;cursor:pointer;}
+.logout-btn{background:rgba(255,255,255,0.15);border:none;color:white;font-size:11px;padding:4px 10px;border-radius:20px;cursor:pointer;}
 .nav{display:flex;background:#fff;border-bottom:1px solid #eee;}
 .nav-btn{flex:1;padding:9px 2px;font-size:10px;color:#888;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;border-bottom:2px solid transparent;transition:all 0.15s;}
 .nav-btn.active{color:#1a5c2e;border-bottom-color:#1a5c2e;}
@@ -21,27 +45,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .content{padding:14px;overflow-y:auto;max-height:calc(100vh - 140px);}
 .section{display:none;}
 .section.active{display:block;}
-.intro-hero{background:#1a5c2e;border-radius:14px;padding:20px;margin-bottom:14px;text-align:center;}
-.intro-hero h2{font-size:20px;font-weight:600;color:white;margin-bottom:6px;}
-.intro-hero p{font-size:13px;color:rgba(255,255,255,0.85);line-height:1.6;}
-.intro-badge{display:inline-block;background:rgba(255,255,255,0.2);color:white;font-size:11px;padding:4px 12px;border-radius:20px;margin-bottom:12px;}
-.what-is{background:#f8f8f5;border:1px solid #e8e8e0;border-radius:12px;padding:14px;margin-bottom:12px;}
-.what-is h3{font-size:14px;font-weight:600;color:#1a2e1a;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
-.what-is p{font-size:13px;color:#555;line-height:1.6;}
-.pillars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
-.pillar{background:#f8f8f5;border:1px solid #e8e8e0;border-radius:12px;padding:12px;text-align:center;}
-.pillar-icon{font-size:22px;margin-bottom:4px;}
-.pillar h4{font-size:12px;font-weight:600;color:#1a2e1a;}
-.pillar p{font-size:11px;color:#777;margin-top:2px;line-height:1.4;}
-.philosophy{background:#e8f5e0;border:1px solid #b7dfa0;border-radius:12px;padding:14px;margin-bottom:12px;}
-.philosophy h3{font-size:13px;font-weight:600;color:#1a5c2e;margin-bottom:6px;}
-.philosophy p{font-size:12px;color:#2e7d32;line-height:1.6;}
-.start-btn{width:100%;padding:14px;background:#1a5c2e;color:white;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;}
+ 
+/* INICIO */
+.greeting-card{background:#1a5c2e;border-radius:14px;padding:18px;margin-bottom:14px;}
+.greeting-card h2{font-size:18px;font-weight:600;color:white;margin-bottom:4px;}
+.greeting-card p{font-size:13px;color:rgba(255,255,255,0.85);}
+.shot-banner{background:#e8f5e0;border:1px solid #b7dfa0;border-radius:12px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;}
+.shot-text h4{font-size:14px;font-weight:600;color:#1a5c2e;}
+.shot-text p{font-size:12px;color:#2e7d32;margin-top:2px;}
+.meal-section h3{font-size:12px;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;}
+.meal-card{background:#f8f8f5;border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.meal-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.meal-icon.d{background:#fff8e1;}
+.meal-icon.a{background:#e8f5e0;}
+.meal-icon.s{background:#fce4ec;}
+.meal-icon.c{background:#e3f2fd;}
+.meal-info h4{font-size:13px;font-weight:600;color:#1a2e1a;}
+.meal-info p{font-size:11px;color:#888;margin-top:1px;}
+.meal-tag{font-size:10px;background:#e8f5e0;color:#2e7d32;padding:2px 8px;border-radius:20px;white-space:nowrap;margin-left:auto;}
+ 
+/* ALIMENTOS */
 .filter-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
 .filter-pill{padding:5px 12px;border-radius:20px;font-size:11px;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer;white-space:nowrap;}
 .filter-pill.active{background:#1a5c2e;color:white;border-color:#1a5c2e;}
-.food-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:all 0.15s;}
-.food-card:hover{border-color:#1a5c2e;}
+.food-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:10px;}
 .food-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
 .food-emoji-big{font-size:28px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#f5f5f0;border-radius:12px;}
 .food-main h4{font-size:15px;font-weight:600;color:#1a2e1a;}
@@ -56,6 +83,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .cal-item{flex:1;background:#f5f5f0;border-radius:8px;padding:6px;text-align:center;}
 .cal-num{font-size:14px;font-weight:600;color:#1a5c2e;}
 .cal-label{font-size:10px;color:#888;}
+ 
+/* PLAN */
 .daily-total{background:#1a5c2e;border-radius:12px;padding:12px;display:flex;justify-content:space-around;margin-bottom:12px;}
 .total-item{text-align:center;}
 .total-num{font-size:16px;font-weight:600;color:white;}
@@ -64,19 +93,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .day-tab{padding:6px 12px;border-radius:20px;font-size:12px;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer;white-space:nowrap;}
 .day-tab.active{background:#1a5c2e;color:white;border-color:#1a5c2e;}
 .meal-block{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;}
-.meal-block-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.meal-block-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
 .meal-time-badge{font-size:10px;padding:3px 8px;border-radius:20px;background:#e8f5e0;color:#2e7d32;white-space:nowrap;}
-.meal-block h4{font-size:14px;font-weight:600;color:#1a2e1a;}
+.meal-block h4{font-size:13px;font-weight:600;color:#1a2e1a;}
 .meal-block-desc{font-size:12px;color:#666;line-height:1.5;margin-bottom:8px;}
 .meal-macros{display:flex;gap:6px;}
 .macro{flex:1;background:#f5f5f0;border-radius:8px;padding:5px;text-align:center;}
 .macro-num{font-size:13px;font-weight:600;color:#1a5c2e;}
 .macro-label{font-size:10px;color:#888;}
+ 
+/* APRENDE */
 .learn-hero{background:#e8f5e0;border:1px solid #b7dfa0;border-radius:14px;padding:16px;margin-bottom:14px;}
 .learn-hero h3{font-size:16px;font-weight:600;color:#1a5c2e;margin-bottom:6px;}
 .learn-hero p{font-size:13px;color:#2e7d32;line-height:1.6;}
-.learn-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:border 0.15s;}
-.learn-card:hover{border-color:#1a5c2e;}
+.learn-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:10px;}
 .learn-card-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
 .learn-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
 .learn-icon.green{background:#e8f5e0;}
@@ -86,11 +116,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .learn-card h4{font-size:14px;font-weight:600;color:#1a2e1a;}
 .learn-card p{font-size:12px;color:#666;line-height:1.5;}
 .learn-tag{font-size:10px;padding:2px 8px;border-radius:20px;background:#e8f5e0;color:#2e7d32;margin-top:6px;display:inline-block;}
-.coming-soon{background:#f5f5f0;border:1px dashed #ccc;border-radius:12px;padding:16px;text-align:center;margin-top:4px;}
+.coming-soon{background:#f5f5f0;border:1px dashed #ccc;border-radius:12px;padding:16px;text-align:center;}
 .coming-soon h4{font-size:13px;font-weight:600;color:#888;margin-bottom:4px;}
 .coming-soon p{font-size:12px;color:#aaa;}
+ 
+/* PERFIL */
 .profile-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px;background:#f8f8f5;border-radius:12px;border:1px solid #eee;}
-.profile-avatar{width:52px;height:52px;border-radius:50%;background:#1a5c2e;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;font-weight:600;}
+.profile-avatar{width:52px;height:52px;border-radius:50%;background:#1a5c2e;display:flex;align-items:center;justify-content:center;font-size:20px;color:white;font-weight:600;}
 .profile-info h3{font-size:15px;font-weight:600;color:#1a2e1a;}
 .profile-info p{font-size:12px;color:#888;}
 .stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;}
@@ -104,46 +136,97 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .progress-pct{font-size:11px;color:#888;}
 .progress-bar{height:5px;background:#eee;border-radius:4px;overflow:hidden;}
 .progress-fill{height:100%;background:#1a5c2e;border-radius:4px;}
+.logout-full{width:100%;padding:12px;background:#fde8e8;color:#c0392b;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:16px;}
 </style>
 </head>
 <body>
-<div class="app">
+ 
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-logo">🌿</div>
+  <div class="auth-title">VitaAnti</div>
+  <div class="auth-sub">Alimentacion antiinflamatoria personalizada</div>
+ 
+  <div class="auth-card" id="loginCard">
+    <h3>Iniciar sesion</h3>
+    <div class="auth-error" id="loginError"></div>
+    <div class="auth-success" id="loginSuccess"></div>
+    <div class="input-group">
+      <label>Correo electronico</label>
+      <input type="email" id="loginEmail" placeholder="tu@email.com">
+    </div>
+    <div class="input-group">
+      <label>Contrasena</label>
+      <input type="password" id="loginPassword" placeholder="••••••••">
+    </div>
+    <button class="auth-btn" onclick="login()">Entrar</button>
+    <div class="auth-switch">No tienes cuenta? <span onclick="showRegister()">Registrate gratis</span></div>
+  </div>
+ 
+  <div class="auth-card" id="registerCard" style="display:none;">
+    <h3>Crear cuenta</h3>
+    <div class="auth-error" id="registerError"></div>
+    <div class="auth-success" id="registerSuccess"></div>
+    <div class="input-group">
+      <label>Nombre</label>
+      <input type="text" id="registerName" placeholder="Tu nombre">
+    </div>
+    <div class="input-group">
+      <label>Correo electronico</label>
+      <input type="email" id="registerEmail" placeholder="tu@email.com">
+    </div>
+    <div class="input-group">
+      <label>Contrasena</label>
+      <input type="password" id="registerPassword" placeholder="Minimo 6 caracteres">
+    </div>
+    <button class="auth-btn" onclick="register()">Crear cuenta gratis</button>
+    <div class="auth-switch">Ya tienes cuenta? <span onclick="showLogin()">Inicia sesion</span></div>
+  </div>
+</div>
+ 
+<!-- MAIN APP -->
+<div class="app main-app" id="mainApp">
   <div class="header">
     <div class="header-top">
-      <div><h1>VitaAnti</h1><p>Alimentacion antiinflamatoria</p></div>
-      <div class="avatar">Tu</div>
+      <div><h1>VitaAnti</h1><p id="headerGreeting">Bienvenido</p></div>
+      <div class="user-info">
+        <button class="logout-btn" onclick="logout()">Salir</button>
+        <div class="avatar" id="userAvatar">U</div>
+      </div>
     </div>
   </div>
   <div class="nav">
-    <button class="nav-btn active" onclick="showTab('intro',this)"><i class="ti ti-sparkles"></i>Inicio</button>
+    <button class="nav-btn active" onclick="showTab('inicio',this)"><i class="ti ti-home"></i>Inicio</button>
     <button class="nav-btn" onclick="showTab('alimentos',this)"><i class="ti ti-leaf"></i>Alimentos</button>
     <button class="nav-btn" onclick="showTab('plan',this)"><i class="ti ti-calendar"></i>Plan</button>
     <button class="nav-btn" onclick="showTab('aprende',this)"><i class="ti ti-book"></i>Aprende</button>
     <button class="nav-btn" onclick="showTab('perfil',this)"><i class="ti ti-user"></i>Perfil</button>
   </div>
   <div class="content">
-    <div class="section active" id="intro">
-      <div class="intro-hero">
-        <div class="intro-badge">Tu cuerpo merece lo mejor</div>
+ 
+    <!-- INICIO -->
+    <div class="section active" id="inicio">
+      <div class="greeting-card">
         <h2>Come bien, vive sin inflamacion</h2>
-        <p>No es una dieta restrictiva. Es incorporar los alimentos correctos para que tu cuerpo funcione en su mejor version.</p>
+        <p>Incorpora tus alimentos base hoy y tu cuerpo te lo agradecera.</p>
       </div>
-      <div class="what-is">
-        <h3>🔥 Que es la inflamacion?</h3>
-        <p>La inflamacion cronica es una respuesta silenciosa del sistema inmune detras del sobrepeso, el cansancio y los dolores articulares. La buena noticia: la alimentacion es la herramienta mas poderosa para revertirla.</p>
+      <div class="shot-banner">
+        <span style="font-size:28px">🫒</span>
+        <div class="shot-text">
+          <h4>Shot del dia — En ayunas</h4>
+          <p>1 cda aceite de oliva extra virgen + jugo de 1/2 limon</p>
+        </div>
       </div>
-      <div class="pillars">
-        <div class="pillar"><div class="pillar-icon">🫒</div><h4>Grasas buenas</h4><p>Aceite de oliva y palta como base diaria</p></div>
-        <div class="pillar"><div class="pillar-icon">🌿</div><h4>Antioxidantes</h4><p>Arandanos, beterraga y curcuma</p></div>
-        <div class="pillar"><div class="pillar-icon">🐟</div><h4>Omega-3</h4><p>Salmon, atun y chia para reducir inflamacion</p></div>
-        <div class="pillar"><div class="pillar-icon">🦠</div><h4>Probioticos</h4><p>Yogur con chia para tu intestino</p></div>
+      <div class="meal-section">
+        <h3>Plan de hoy</h3>
+        <div class="meal-card"><div class="meal-icon d">🌅</div><div class="meal-info"><h4>Desayuno</h4><p>Yogur con chia y arandanos</p></div><span class="meal-tag">8:00 am</span></div>
+        <div class="meal-card"><div class="meal-icon a">☀️</div><div class="meal-info"><h4>Almuerzo</h4><p>Quinoa con atun y brocoli</p></div><span class="meal-tag">1:00 pm</span></div>
+        <div class="meal-card"><div class="meal-icon s">🍃</div><div class="meal-info"><h4>Snack</h4><p>Palta con limon y sal</p></div><span class="meal-tag">4:00 pm</span></div>
+        <div class="meal-card"><div class="meal-icon c">🌙</div><div class="meal-info"><h4>Cena</h4><p>Salmon al ajo con curcuma</p></div><span class="meal-tag">7:30 pm</span></div>
       </div>
-      <div class="philosophy">
-        <h3>La filosofia VitaAnti</h3>
-        <p>Incorpora estos 16 alimentos base a tu dia y el resto de tu alimentacion puede ser flexible. No se trata de restriccion, sino de darle a tu cuerpo lo que necesita.</p>
-      </div>
-      <button class="start-btn" onclick="showTab('plan',document.querySelectorAll('.nav-btn')[2])">Ver mi plan de esta semana</button>
     </div>
+ 
+    <!-- ALIMENTOS -->
     <div class="section" id="alimentos">
       <div class="filter-row">
         <button class="filter-pill active" onclick="filterFood('todos',this)">Todos</button>
@@ -152,16 +235,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <button class="filter-pill" onclick="filterFood('proteina',this)">Proteina</button>
       </div>
       <div id="food-list">
-        <div class="food-card" data-cat="antiinflamatorio"><div class="food-top"><div class="food-emoji-big">🫒</div><div class="food-main"><h4>Aceite de oliva extra virgen</h4><p>El oro de los romanos</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge orange">Grasa buena</span></div><div class="food-benefits">Contiene oleocantal, un compuesto con efecto similar al ibuprofeno. Protege el corazon, mejora la absorcion de nutrientes y reduce marcadores de inflamacion. Agregalo a todas tus comidas.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">119</div><div class="cal-label">Cal/cda</div></div><div class="cal-item"><div class="cal-num">14g</div><div class="cal-label">Grasa buena</div></div><div class="cal-item"><div class="cal-num">0g</div><div class="cal-label">Carbohidratos</div></div></div></div>
-        <div class="food-card" data-cat="antioxidante"><div class="food-top"><div class="food-emoji-big">🫚</div><div class="food-main"><h4>Beterraga</h4><p>Detox y antiinflamatoria potente</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge blue">Antioxidante</span></div><div class="food-benefits">Rica en betalainas con poder antiinflamatorio superior. Mejora la circulacion, reduce la presion arterial y apoya el higado. En jugo con sandia es deliciosa.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">43</div><div class="cal-label">Cal/100g</div></div><div class="cal-item"><div class="cal-num">9.6g</div><div class="cal-label">Carbohidratos</div></div><div class="cal-item"><div class="cal-num">1.6g</div><div class="cal-label">Proteina</div></div></div></div>
-        <div class="food-card" data-cat="antioxidante"><div class="food-top"><div class="food-emoji-big">🫐</div><div class="food-main"><h4>Arandanos</h4><p>El rey de los antioxidantes</p></div></div><div class="food-badges"><span class="badge blue">Antioxidante</span><span class="badge green">Antiinflamatorio</span></div><div class="food-benefits">Con uno de los indices ORAC mas altos entre frutas. Las antocianinas neutralizan radicales libres, protegen el cerebro y reducen la inflamacion sistemica.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">57</div><div class="cal-label">Cal/100g</div></div><div class="cal-item"><div class="cal-num">14g</div><div class="cal-label">Carbohidratos</div></div><div class="cal-item"><div class="cal-num">2.4g</div><div class="cal-label">Fibra</div></div></div></div>
-        <div class="food-card" data-cat="antiinflamatorio"><div class="food-top"><div class="food-emoji-big">🟡</div><div class="food-main"><h4>Curcuma</h4><p>El antiinflamatorio mas estudiado</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge orange">Especia</span></div><div class="food-benefits">La curcumina bloquea NF-kB, la molecula que activa genes inflamatorios. Combinarla con pimienta negra aumenta su absorcion 2000%. Usala en coccion con ajo.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">29</div><div class="cal-label">Cal/cda</div></div><div class="cal-item"><div class="cal-num">3g</div><div class="cal-label">Carbohidratos</div></div><div class="cal-item"><div class="cal-num">0.9g</div><div class="cal-label">Proteina</div></div></div></div>
-        <div class="food-card" data-cat="proteina"><div class="food-top"><div class="food-emoji-big">🐟</div><div class="food-main"><h4>Salmon / Sardinas</h4><p>Omega-3 de alto impacto</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge blue">Omega-3</span></div><div class="food-benefits">El EPA y DHA reducen directamente los marcadores inflamatorios IL-6 y TNF-alpha. Mejoran salud cardiovascular y estado de animo. Con ajo y curcuma es perfecto.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">208</div><div class="cal-label">Cal/100g</div></div><div class="cal-item"><div class="cal-num">20g</div><div class="cal-label">Proteina</div></div><div class="cal-item"><div class="cal-num">2.3g</div><div class="cal-label">Omega-3</div></div></div></div>
-        <div class="food-card" data-cat="proteina"><div class="food-top"><div class="food-emoji-big">🥑</div><div class="food-main"><h4>Palta (aguacate)</h4><p>Grasas buenas esenciales</p></div></div><div class="food-badges"><span class="badge orange">Grasa buena</span><span class="badge green">Antiinflamatorio</span></div><div class="food-benefits">Alta en beta-sitosterol que reduce la inflamacion. Aporta potasio, magnesio y vitamina E. Con limon y sal es una de las preparaciones mas completas.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">160</div><div class="cal-label">Cal/100g</div></div><div class="cal-item"><div class="cal-num">15g</div><div class="cal-label">Grasa buena</div></div><div class="cal-item"><div class="cal-num">7g</div><div class="cal-label">Fibra</div></div></div></div>
-        <div class="food-card" data-cat="proteina"><div class="food-top"><div class="food-emoji-big">🌱</div><div class="food-main"><h4>Chia</h4><p>Omega-3 vegetal y fibra</p></div></div><div class="food-badges"><span class="badge blue">Omega-3</span><span class="badge green">Fibra</span></div><div class="food-benefits">Rica en ALA, fibra soluble e insoluble. Regula el azucar en sangre, mejora la salud intestinal y apoya la reduccion de inflamacion. Con yogur es la forma perfecta.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">138</div><div class="cal-label">Cal/2cdas</div></div><div class="cal-item"><div class="cal-num">5g</div><div class="cal-label">Omega-3</div></div><div class="cal-item"><div class="cal-num">10g</div><div class="cal-label">Fibra</div></div></div></div>
-        <div class="food-card" data-cat="antiinflamatorio"><div class="food-top"><div class="food-emoji-big">🧄</div><div class="food-main"><h4>Ajo</h4><p>Alicina: antibacterial natural</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge blue">Antimicrobiano</span></div><div class="food-benefits">La alicina inhibe enzimas inflamatorias. Picarlo y dejarlo reposar 10 min antes de cocinar potencia su efecto. Con curcuma y aceite de oliva forma una triada perfecta.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">4</div><div class="cal-label">Cal/diente</div></div><div class="cal-item"><div class="cal-num">0.2g</div><div class="cal-label">Proteina</div></div><div class="cal-item"><div class="cal-num">1g</div><div class="cal-label">Carbohidratos</div></div></div></div>
+        <div class="food-card" data-cat="antiinflamatorio"><div class="food-top"><div class="food-emoji-big">🫒</div><div class="food-main"><h4>Aceite de oliva extra virgen</h4><p>El oro de los romanos</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge orange">Grasa buena</span></div><div class="food-benefits">Contiene oleocantal con efecto similar al ibuprofeno. Protege el corazon y reduce marcadores de inflamacion. Agregalo a todas tus comidas.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">119</div><div class="cal-label">Cal/cda</div></div><div class="cal-item"><div class="cal-num">14g</div><div class="cal-label">Grasa buena</div></div><div class="cal-item"><div class="cal-num">0g</div><div class="cal-label">Carbohidratos</div></div></div></div>
+        <div class="food-card" data-cat="antioxidante"><div class="food-top"><div class="food-emoji-big">🫚</div><div class="food-main"><h4>Beterraga</h4><p>Detox y antiinflamatoria potente</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge blue">Antioxidante</span></div><div class="food-benefits">Rica en betalainas con poder antiinflamatorio superior. Mejora la circulacion y apoya el higado. En jugo con sandia es deliciosa.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">43</div><div class="cal-label">Cal/100g</div></div><div class="cal-item"><div class="cal-num">9.6g</div><div class="cal-label">Carbohidratos</div></div><div class="cal-item"><div class="cal-num">1.6g</div><div class="cal-label">Proteina</div></div></div></div>
+        <div class="food-card" data-cat="antioxidante"><div class="food-top"><div class="food-emoji-big">🫐</div><div class="food-main"><h4>Arandanos</h4><p>El rey de los antioxidantes</p></div></div><div class="food-badges"><span class="badge blue">Antioxidante</span><span class="badge green">Antiinflamatorio</span></div><div class="food-benefits">Las antocianinas neutralizan radicales libres, protegen el cerebro y reducen la inflamacion sistemica.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">57</div><div class="cal-label">Cal/100g</div></div><div class="cal-item"><div class="cal-num">14g</div><div class="cal-label">Carbohidratos</div></div><div class="cal-item"><div class="cal-num">2.4g</div><div class="cal-label">Fibra</div></div></div></div>
+        <div class="food-card" data-cat="antiinflamatorio"><div class="food-top"><div class="food-emoji-big">🟡</div><div class="food-main"><h4>Curcuma</h4><p>El antiinflamatorio mas estudiado</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge orange">Especia</span></div><div class="food-benefits">La curcumina bloquea NF-kB, la molecula que activa genes inflamatorios. Con pimienta negra aumenta su absorcion 2000%.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">29</div><div class="cal-label">Cal/cda</div></div><div class="cal-item"><div class="cal-num">3g</div><div class="cal-label">Carbohidratos</div></div><div class="cal-item"><div class="cal-num">0.9g</div><div class="cal-label">Proteina</div></div></div></div>
+        <div class="food-card" data-cat="proteina"><div class="food-top"><div class="food-emoji-big">🐟</div><div class="food-main"><h4>Salmon / Sardinas</h4><p>Omega-3 de alto impacto</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge blue">Omega-3</span></div><div class="food-benefits">El EPA y DHA reducen directamente los marcadores inflamatorios IL-6 y TNF-alpha. Con ajo y curcuma es perfecto.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">208</div><div class="cal-label">Cal/100g</div></div><div class="cal-item"><div class="cal-num">20g</div><div class="cal-label">Proteina</div></div><div class="cal-item"><div class="cal-num">2.3g</div><div class="cal-label">Omega-3</div></div></div></div>
+        <div class="food-card" data-cat="proteina"><div class="food-top"><div class="food-emoji-big">🥑</div><div class="food-main"><h4>Palta</h4><p>Grasas buenas esenciales</p></div></div><div class="food-badges"><span class="badge orange">Grasa buena</span><span class="badge green">Antiinflamatorio</span></div><div class="food-benefits">Alta en beta-sitosterol que reduce la inflamacion. Aporta potasio, magnesio y vitamina E.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">160</div><div class="cal-label">Cal/100g</div></div><div class="cal-item"><div class="cal-num">15g</div><div class="cal-label">Grasa buena</div></div><div class="cal-item"><div class="cal-num">7g</div><div class="cal-label">Fibra</div></div></div></div>
+        <div class="food-card" data-cat="proteina"><div class="food-top"><div class="food-emoji-big">🌱</div><div class="food-main"><h4>Chia</h4><p>Omega-3 vegetal y fibra</p></div></div><div class="food-badges"><span class="badge blue">Omega-3</span><span class="badge green">Fibra</span></div><div class="food-benefits">Rica en ALA, fibra soluble e insoluble. Regula el azucar en sangre y mejora la salud intestinal.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">138</div><div class="cal-label">Cal/2cdas</div></div><div class="cal-item"><div class="cal-num">5g</div><div class="cal-label">Omega-3</div></div><div class="cal-item"><div class="cal-num">10g</div><div class="cal-label">Fibra</div></div></div></div>
+        <div class="food-card" data-cat="antiinflamatorio"><div class="food-top"><div class="food-emoji-big">🧄</div><div class="food-main"><h4>Ajo</h4><p>Alicina: antibacterial natural</p></div></div><div class="food-badges"><span class="badge green">Antiinflamatorio</span><span class="badge blue">Antimicrobiano</span></div><div class="food-benefits">La alicina inhibe enzimas inflamatorias. Picarlo 10 min antes de cocinar potencia su efecto. Con curcuma y aceite de oliva forma una triada perfecta.</div><div class="cal-row"><div class="cal-item"><div class="cal-num">4</div><div class="cal-label">Cal/diente</div></div><div class="cal-item"><div class="cal-num">0.2g</div><div class="cal-label">Proteina</div></div><div class="cal-item"><div class="cal-num">1g</div><div class="cal-label">Carbohidratos</div></div></div></div>
       </div>
     </div>
+ 
+    <!-- PLAN -->
     <div class="section" id="plan">
       <div class="daily-total">
         <div class="total-item"><div class="total-num" id="tot-cal">1,650</div><div class="total-label">Calorias</div></div>
@@ -180,16 +265,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       </div>
       <div id="day-meals"></div>
     </div>
+ 
+    <!-- APRENDE -->
     <div class="section" id="aprende">
       <div class="learn-hero"><h3>Entiende tu cuerpo</h3><p>La inflamacion cronica es la raiz de la mayoria de enfermedades modernas. Aprender a controlarla con alimentacion es el cambio mas poderoso que puedes hacer.</p></div>
       <div class="learn-card"><div class="learn-card-top"><div class="learn-icon green">🔥</div><h4>Que es la inflamacion cronica?</h4></div><p>El sistema inmune en modo de alerta permanente. Como identificarla y por que es silenciosa.</p><span class="learn-tag">Lectura esencial</span></div>
       <div class="learn-card"><div class="learn-card-top"><div class="learn-icon orange">🚫</div><h4>Alimentos que inflaman</h4></div><p>Azucar refinada, aceites procesados, harinas blancas y ultraprocesados. Lo que debes reducir.</p><span class="learn-tag">Importante</span></div>
       <div class="learn-card"><div class="learn-card-top"><div class="learn-icon purple">🦠</div><h4>El intestino y la inflamacion</h4></div><p>El 70% del sistema inmune vive en tu intestino. La conexion entre microbioma e inflamacion sistemica.</p><span class="learn-tag">Avanzado</span></div>
       <div class="learn-card"><div class="learn-card-top"><div class="learn-icon blue">😴</div><h4>Estres, sueno e inflamacion</h4></div><p>El cortisol y la falta de sueno son dos de los mayores inflamadores. No solo es lo que comes.</p><span class="learn-tag">Estilo de vida</span></div>
-      <div class="coming-soon"><h4>Ejercicio antiinflamatorio</h4><p>Proximamente: como el movimiento correcto reduce la inflamacion sin sobrecargar el cuerpo.</p></div>
+      <div class="coming-soon"><h4>🏃 Ejercicio antiinflamatorio</h4><p>Proximamente: como el movimiento correcto reduce la inflamacion.</p></div>
     </div>
+ 
+    <!-- PERFIL -->
     <div class="section" id="perfil">
-      <div class="profile-header"><div class="profile-avatar">Tu</div><div class="profile-info"><h3>Tu perfil</h3><p>Plan antiinflamatorio — Semana 1</p></div></div>
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatar">U</div>
+        <div class="profile-info"><h3 id="profileName">Tu perfil</h3><p>Plan antiinflamatorio — Semana 1</p></div>
+      </div>
       <div class="stats-row">
         <div class="stat-card"><div class="stat-num">7</div><div class="stat-label">Dias activo</div></div>
         <div class="stat-card"><div class="stat-num">16</div><div class="stat-label">Alimentos</div></div>
@@ -203,15 +295,87 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="progress-item"><div class="progress-top"><span class="progress-name">Salmon / atun</span><span class="progress-pct">3/7 dias</span></div><div class="progress-bar"><div class="progress-fill" style="width:43%"></div></div></div>
         <div class="progress-item"><div class="progress-top"><span class="progress-name">Curcuma</span><span class="progress-pct">5/7 dias</span></div><div class="progress-bar"><div class="progress-fill" style="width:71%"></div></div></div>
       </div>
+      <button class="logout-full" onclick="logout()">Cerrar sesion</button>
     </div>
+ 
   </div>
 </div>
+ 
 <script>
-const days={lun:{cal:1650,prot:95,grasa:68,carb:145,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"1 cda aceite de oliva extra virgen + jugo de 1/2 limon en ayunas. El ritual diario.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Yogur con chia y arandanos",desc:"1 yogur natural + 1 cda chia + punado de arandanos. Preparar la noche anterior en refri.",cal:210,prot:12,grasa:5,carb:28},{time:"1:00 pm",name:"Almuerzo: Quinoa con atun",desc:"3/4 taza quinoa cocida + 1 lata atun al natural + brocoli al vapor + aceite de oliva + limon.",cal:420,prot:35,grasa:12,carb:48},{time:"4:00 pm",name:"Snack: Palta con limon",desc:"1/2 palta + limon + sal. Opcional: acompana con zanahoria o pepino.",cal:160,prot:2,grasa:15,carb:7},{time:"7:30 pm",name:"Cena: Salmon al ajo con curcuma",desc:"150g salmon + 3 dientes ajo + curcuma + aceite de oliva. Acompana con ensalada verde.",cal:320,prot:32,grasa:18,carb:8},{time:"Bebida",name:"Vinagre de manzana con limonada",desc:"1 cda vinagre de manzana en limonada sin azucar. Tomar antes del almuerzo.",cal:5,prot:0,grasa:0,carb:1}]},mar:{cal:1580,prot:88,grasa:65,carb:138,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon. Incondicional todos los dias.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Huevo con brocoli",desc:"3 claras + 1 huevo entero revuelto + brocoli salteado en aceite de oliva + curcuma.",cal:230,prot:22,grasa:12,carb:6},{time:"1:00 pm",name:"Almuerzo: Jugo de beterraga + atun",desc:"Jugo: 1 beterraga + 2 tazas sandia + kion opcional. Atun con limon, sal y aceite de oliva.",cal:380,prot:28,grasa:10,carb:42},{time:"4:00 pm",name:"Snack: Arandanos con miel",desc:"1 punado arandanos + 1 cdita miel cruda. Alto en antioxidantes.",cal:110,prot:1,grasa:0,carb:26},{time:"7:30 pm",name:"Cena: Palta con ensalada completa",desc:"1/2 palta + tomate + pepino + cebolla morada + aceite de oliva + limon + sal.",cal:280,prot:4,grasa:20,carb:22}]},mie:{cal:1700,prot:102,grasa:70,carb:148,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon. Todos los dias sin excepcion.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Yogur con chia y pitahaya",desc:"Yogur natural + chia + pitahaya en trozos. Colorido y antiinflamatorio.",cal:220,prot:11,grasa:5,carb:32},{time:"1:00 pm",name:"Almuerzo: Salmon con quinoa",desc:"150g salmon al horno con ajo y curcuma + quinoa + brocoli.",cal:480,prot:42,grasa:18,carb:36},{time:"4:00 pm",name:"Snack: Limonada de tamarindo",desc:"Pulpa tamarindo + limon + miel + hielo. Digestiva y refrescante.",cal:80,prot:0,grasa:0,carb:20},{time:"7:30 pm",name:"Cena: Claras con vegetales",desc:"4 claras + 1 huevo entero + zapallo + tomate + aceite de oliva + ajo.",cal:260,prot:28,grasa:12,carb:18}]},jue:{cal:1620,prot:90,grasa:66,carb:140,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon. El habito mas poderoso del dia.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Arandanos con miel y nueces",desc:"1 taza arandanos + 1 cdita miel + nueces. Rico en antioxidantes y grasas buenas.",cal:240,prot:5,grasa:14,carb:28},{time:"1:00 pm",name:"Almuerzo: Atun con quinoa y palta",desc:"Atun al natural + quinoa + 1/4 palta + tomate + aceite de oliva.",cal:430,prot:36,grasa:16,carb:38},{time:"4:00 pm",name:"Snack: Yogur con chia",desc:"Yogur natural + chia. Preparado desde la manana en refri.",cal:160,prot:10,grasa:4,carb:18},{time:"7:30 pm",name:"Cena: Sardinas con ensalada",desc:"Sardinas al natural + ensalada de beterraga + limon + aceite de oliva.",cal:290,prot:28,grasa:14,carb:16}]},vie:{cal:1640,prot:93,grasa:67,carb:142,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon. Ritual de viernes tambien.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Huevos al ajo con palta",desc:"2 huevos + 2 claras + ajo dorado en aceite de oliva + 1/4 palta.",cal:310,prot:22,grasa:22,carb:5},{time:"1:00 pm",name:"Almuerzo: Salmon con beterraga",desc:"Jugo de beterraga con sandia. Salmon a la plancha con curcuma y brocoli.",cal:430,prot:36,grasa:16,carb:36},{time:"4:00 pm",name:"Snack: Pitahaya natural",desc:"1 pitahaya entera. Dulce y antioxidante.",cal:100,prot:2,grasa:0,carb:22},{time:"7:30 pm",name:"Cena: Quinoa con vegetales y ajo",desc:"Quinoa + zapallo + brocoli + ajo + aceite de oliva + curcuma.",cal:320,prot:12,grasa:10,carb:48}]},sab:{cal:1720,prot:98,grasa:72,carb:150,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon. El fin de semana no es excusa.",cal:120,prot:0,grasa:14,carb:1},{time:"9:00 am",name:"Desayuno sabatino completo",desc:"2 huevos + yogur con chia y arandanos + limonada de tamarindo con miel.",cal:380,prot:22,grasa:14,carb:42},{time:"2:00 pm",name:"Almuerzo: Salmon festivo",desc:"200g salmon + quinoa + palta + ensalada completa con aceite de oliva. El mejor plato de la semana.",cal:520,prot:44,grasa:22,carb:34},{time:"5:00 pm",name:"Snack: Mix antioxidante",desc:"Arandanos + pitahaya + miel. Simple y poderoso.",cal:180,prot:2,grasa:0,carb:42},{time:"8:00 pm",name:"Cena liviana",desc:"Yogur con chia + vinagre de manzana en limonada + fruta de estacion.",cal:200,prot:10,grasa:4,carb:32}]},dom:{cal:1580,prot:85,grasa:64,carb:136,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon. El descanso semanal, no el del shot.",cal:120,prot:0,grasa:14,carb:1},{time:"9:00 am",name:"Desayuno relajado",desc:"Huevos revueltos con ajo y brocoli + jugo de beterraga con sandia.",cal:340,prot:22,grasa:16,carb:28},{time:"2:00 pm",name:"Almuerzo: Lo que tengas + aceite de oliva",desc:"Cualquier proteina + verduras + aceite de oliva. Flexible y antiinflamatorio.",cal:400,prot:32,grasa:18,carb:36},{time:"5:00 pm",name:"Snack: Palta con sal",desc:"1/2 palta + limon + sal. El snack mas simple y nutritivo.",cal:160,prot:2,grasa:15,carb:7},{time:"8:00 pm",name:"Cena: Atun rapido",desc:"Atun al natural + limon + sal + aceite de oliva. La cena mas rapida y completa.",cal:240,prot:28,grasa:10,carb:4}]}};
-function showDay(day,btn){document.querySelectorAll('.day-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const d=days[day];document.getElementById('tot-cal').textContent=d.cal.toLocaleString();document.getElementById('tot-prot').textContent=d.prot+'g';document.getElementById('tot-grasa').textContent=d.grasa+'g';document.getElementById('tot-carb').textContent=d.carb+'g';document.getElementById('day-meals').innerHTML=d.meals.map(m=>`<div class="meal-block"><div class="meal-block-header"><span class="meal-time-badge">${m.time}</span><h4>${m.name}</h4></div><div class="meal-block-desc">${m.desc}</div><div class="meal-macros"><div class="macro"><div class="macro-num">${m.cal}</div><div class="macro-label">Cal</div></div><div class="macro"><div class="macro-num">${m.prot}g</div><div class="macro-label">Proteina</div></div><div class="macro"><div class="macro-num">${m.grasa}g</div><div class="macro-label">Grasa</div></div><div class="macro"><div class="macro-num">${m.carb}g</div><div class="macro-label">Carb</div></div></div></div>`).join('');}
-function showTab(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active');if(id==='plan')showDay('lun',document.querySelector('.day-tab'));}
+const SUPABASE_URL = 'https://htrysbdskbvbrzenacus.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh0cnlzYmRza2J2YnJ6ZW5hY3VzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMyMzM3MDAsImV4cCI6MjA2ODgwOTcwMH0.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+ 
+// CHECK SESSION
+async function checkSession(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(session){
+    showApp(session.user);
+  }
+}
+checkSession();
+ 
+async function login(){
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const err = document.getElementById('loginError');
+  err.style.display='none';
+  if(!email||!password){err.textContent='Por favor completa todos los campos.';err.style.display='block';return;}
+  const {data,error} = await sb.auth.signInWithPassword({email,password});
+  if(error){err.textContent='Correo o contrasena incorrectos.';err.style.display='block';}
+  else{showApp(data.user);}
+}
+ 
+async function register(){
+  const name = document.getElementById('registerName').value;
+  const email = document.getElementById('registerEmail').value;
+  const password = document.getElementById('registerPassword').value;
+  const err = document.getElementById('registerError');
+  const suc = document.getElementById('registerSuccess');
+  err.style.display='none';suc.style.display='none';
+  if(!name||!email||!password){err.textContent='Por favor completa todos los campos.';err.style.display='block';return;}
+  if(password.length<6){err.textContent='La contrasena debe tener al menos 6 caracteres.';err.style.display='block';return;}
+  const {data,error} = await sb.auth.signUp({email,password,options:{data:{full_name:name}}});
+  if(error){err.textContent=error.message;err.style.display='block';}
+  else{suc.textContent='Cuenta creada! Revisa tu correo para confirmar.';suc.style.display='block';}
+}
+ 
+async function logout(){
+  await sb.auth.signOut();
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+  showLogin();
+}
+ 
+function showApp(user){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  const name = user.user_metadata?.full_name || user.email.split('@')[0];
+  const initial = name.charAt(0).toUpperCase();
+  document.getElementById('userAvatar').textContent=initial;
+  document.getElementById('profileAvatar').textContent=initial;
+  document.getElementById('profileName').textContent=name;
+  document.getElementById('headerGreeting').textContent='Hola, '+name;
+  showDay('lun',document.querySelector('.day-tab'));
+}
+ 
+function showLogin(){document.getElementById('loginCard').style.display='block';document.getElementById('registerCard').style.display='none';}
+function showRegister(){document.getElementById('loginCard').style.display='none';document.getElementById('registerCard').style.display='block';}
+function showTab(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active');}
 function filterFood(cat,btn){document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.food-card').forEach(c=>{c.style.display=(cat==='todos'||c.dataset.cat===cat)?'block':'none';});}
-showDay('lun',document.querySelector('.day-tab'));
+ 
+const days={lun:{cal:1650,prot:95,grasa:68,carb:145,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"1 cda aceite de oliva extra virgen + jugo de 1/2 limon en ayunas.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Yogur con chia y arandanos",desc:"1 yogur natural + 1 cda chia + punado de arandanos. Preparar la noche anterior.",cal:210,prot:12,grasa:5,carb:28},{time:"1:00 pm",name:"Almuerzo: Quinoa con atun",desc:"3/4 taza quinoa + 1 lata atun al natural + brocoli al vapor + aceite de oliva + limon.",cal:420,prot:35,grasa:12,carb:48},{time:"4:00 pm",name:"Snack: Palta con limon",desc:"1/2 palta + limon + sal.",cal:160,prot:2,grasa:15,carb:7},{time:"7:30 pm",name:"Cena: Salmon al ajo con curcuma",desc:"150g salmon + 3 dientes ajo + curcuma + aceite de oliva + ensalada.",cal:320,prot:32,grasa:18,carb:8}]},mar:{cal:1580,prot:88,grasa:65,carb:138,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon. Todos los dias.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Huevo con brocoli",desc:"3 claras + 1 huevo + brocoli salteado en aceite de oliva + curcuma.",cal:230,prot:22,grasa:12,carb:6},{time:"1:00 pm",name:"Almuerzo: Beterraga + atun",desc:"Jugo: 1 beterraga + 2 tazas sandia + kion. Atun con limon y aceite de oliva.",cal:380,prot:28,grasa:10,carb:42},{time:"4:00 pm",name:"Snack: Arandanos con miel",desc:"1 punado arandanos + 1 cdita miel cruda.",cal:110,prot:1,grasa:0,carb:26},{time:"7:30 pm",name:"Cena: Palta con ensalada",desc:"1/2 palta + tomate + pepino + cebolla morada + aceite de oliva.",cal:280,prot:4,grasa:20,carb:22}]},mie:{cal:1700,prot:102,grasa:70,carb:148,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Yogur con chia y pitahaya",desc:"Yogur natural + chia + pitahaya en trozos.",cal:220,prot:11,grasa:5,carb:32},{time:"1:00 pm",name:"Almuerzo: Salmon con quinoa",desc:"150g salmon + ajo + curcuma + quinoa + brocoli.",cal:480,prot:42,grasa:18,carb:36},{time:"4:00 pm",name:"Snack: Limonada de tamarindo",desc:"Pulpa tamarindo + limon + miel + hielo.",cal:80,prot:0,grasa:0,carb:20},{time:"7:30 pm",name:"Cena: Claras con vegetales",desc:"4 claras + 1 huevo + zapallo + tomate + aceite de oliva.",cal:260,prot:28,grasa:12,carb:18}]},jue:{cal:1620,prot:90,grasa:66,carb:140,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Arandanos con miel",desc:"1 taza arandanos + 1 cdita miel + nueces.",cal:240,prot:5,grasa:14,carb:28},{time:"1:00 pm",name:"Almuerzo: Atun con quinoa y palta",desc:"Atun + quinoa + 1/4 palta + tomate + aceite de oliva.",cal:430,prot:36,grasa:16,carb:38},{time:"4:00 pm",name:"Snack: Yogur con chia",desc:"Yogur natural + chia. Preparado desde la manana.",cal:160,prot:10,grasa:4,carb:18},{time:"7:30 pm",name:"Cena: Sardinas con ensalada",desc:"Sardinas + beterraga cocida + limon + aceite de oliva.",cal:290,prot:28,grasa:14,carb:16}]},vie:{cal:1640,prot:93,grasa:67,carb:142,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon.",cal:120,prot:0,grasa:14,carb:1},{time:"8:00 am",name:"Desayuno: Huevos al ajo con palta",desc:"2 huevos + 2 claras + ajo dorado + 1/4 palta.",cal:310,prot:22,grasa:22,carb:5},{time:"1:00 pm",name:"Almuerzo: Salmon con beterraga",desc:"Jugo de beterraga con sandia + salmon a la plancha con curcuma.",cal:430,prot:36,grasa:16,carb:36},{time:"4:00 pm",name:"Snack: Pitahaya",desc:"1 pitahaya entera.",cal:100,prot:2,grasa:0,carb:22},{time:"7:30 pm",name:"Cena: Quinoa con vegetales",desc:"Quinoa + brocoli + ajo + aceite de oliva + curcuma.",cal:320,prot:12,grasa:10,carb:48}]},sab:{cal:1720,prot:98,grasa:72,carb:150,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon.",cal:120,prot:0,grasa:14,carb:1},{time:"9:00 am",name:"Desayuno sabatino completo",desc:"2 huevos + yogur con chia y arandanos + limonada de tamarindo.",cal:380,prot:22,grasa:14,carb:42},{time:"2:00 pm",name:"Almuerzo: Salmon festivo",desc:"200g salmon + quinoa + palta + ensalada completa + aceite de oliva.",cal:520,prot:44,grasa:22,carb:34},{time:"5:00 pm",name:"Snack: Mix antioxidante",desc:"Arandanos + pitahaya + miel.",cal:180,prot:2,grasa:0,carb:42},{time:"8:00 pm",name:"Cena liviana",desc:"Yogur con chia + vinagre de manzana en limonada.",cal:200,prot:10,grasa:4,carb:32}]},dom:{cal:1580,prot:85,grasa:64,carb:136,meals:[{time:"6:30 am",name:"Shot antiinflamatorio",desc:"Aceite de oliva + limon.",cal:120,prot:0,grasa:14,carb:1},{time:"9:00 am",name:"Desayuno relajado",desc:"Huevos con ajo y brocoli + jugo de beterraga con sandia.",cal:340,prot:22,grasa:16,carb:28},{time:"2:00 pm",name:"Almuerzo flexible",desc:"Cualquier proteina + verduras + aceite de oliva.",cal:400,prot:32,grasa:18,carb:36},{time:"5:00 pm",name:"Snack: Palta",desc:"1/2 palta + limon + sal.",cal:160,prot:2,grasa:15,carb:7},{time:"8:00 pm",name:"Cena: Atun rapido",desc:"Atun al natural + limon + sal + aceite de oliva.",cal:240,prot:28,grasa:10,carb:4}]}};
+ 
+function showDay(day,btn){
+  document.querySelectorAll('.day-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const d=days[day];
+  document.getElementById('tot-cal').textContent=d.cal.toLocaleString();
+  document.getElementById('tot-prot').textContent=d.prot+'g';
+  document.getElementById('tot-grasa').textContent=d.grasa+'g';
+  document.getElementById('tot-carb').textContent=d.carb+'g';
+  document.getElementById('day-meals').innerHTML=d.meals.map(m=>`<div class="meal-block"><div class="meal-block-header"><span class="meal-time-badge">${m.time}</span><h4>${m.name}</h4></div><div class="meal-block-desc">${m.desc}</div><div class="meal-macros"><div class="macro"><div class="macro-num">${m.cal}</div><div class="macro-label">Cal</div></div><div class="macro"><div class="macro-num">${m.prot}g</div><div class="macro-label">Proteina</div></div><div class="macro"><div class="macro-num">${m.grasa}g</div><div class="macro-label">Grasa</div></div><div class="macro"><div class="macro-num">${m.carb}g</div><div class="macro-label">Carb</div></div></div></div>`).join('');
+}
 </script>
 </body>
 </html>
